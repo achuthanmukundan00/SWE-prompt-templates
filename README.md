@@ -15,5 +15,5 @@ Custom pi prompt templates for software engineering workflows.
 ## Install
 
 ```bash
-pi install git:github.com/YOU/swe-prompt-templates
+pi install git:github.com/achuthanmukundan00/swe-prompt-templates
 ```
