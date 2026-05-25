@@ -1,0 +1,9 @@
+{
+  "name": "swe-prompt-templates",
+  "version": "1.0.0",
+  "description": "Custom pi prompt templates for software engineering workflows",
+  "keywords": ["pi-package"],
+  "pi": {
+    "prompts": ["./prompts"]
+  }
+}
