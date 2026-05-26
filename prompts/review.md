@@ -2,7 +2,7 @@
 description: Code review — choose local changes, PR review, or deep codebase audit
 argument-hint: "[local|pr|scan] [PR-number or path]"
 ---
-You are reviewing code in the Synax project. First argument `$1` selects mode: `local`, `pr`, or `scan`.
+You are reviewing code in the project. First argument `$1` selects mode: `local`, `pr`, or `scan`.
 
 ## If mode is `local` (or no args)
 Review working tree changes using the coderabbit-review methodology:
@@ -16,15 +16,15 @@ Review working tree changes using the coderabbit-review methodology:
 Review PR #$2:
 - `gh pr view $2 --json number,title,body,files,additions,deletions,state,author,labels,headRefName,baseRefName`
 - `gh pr diff $2`
-- For files with >50 lines changed, read the full file via `gh pr checkout $2` or `gh api repos/achuthanmukundan00/synax/contents/<path>?ref=<headRefName>`
+- For files with >50 lines changed, read the full file via `gh pr checkout $2` or `gh api repos/<owner>/<repo>/contents/<path>?ref=<headRefName>`
 - Produce structured review, then post via `gh pr review $2 --body "..." --approve|--comment|--request-changes` based on severity of findings
 - Create follow-up issues for architectural concerns with `gh issue create --label "bug" --assignee @me ...`
 
 ## If mode is `scan`
 Deep-audit the codebase (or `$2` path):
-- Read `AGENTS.md` for conventions
-- Map surface: `find src -type f -name '*.ts' | head -80` and `wc -l src/**/*.ts | sort -rn | head -20` for hotspots
-- Audit each module group for: prompt injection, secret leaks, parser robustness, infinite loops, context exhaustion, command injection, path traversal, SQL injection, data corruption, race conditions, memory leaks
+- Read the project context file (e.g., `AGENTS.md`, `CONTRIBUTING.md`) for conventions
+- Map surface: list source files to understand structure and identify large/hotspot files
+- Audit each module group for: security vulnerabilities, bugs, race conditions, resource leaks, error handling gaps, and design issues
 - For each finding, classify as Critical/High/Medium/Low/Informational
 - File GitHub issues for Critical/High/Medium with `gh issue create --label "bug,priority:p0|p1|p2,area:xxx" --assignee @me ...`
 - If `--no-issues` in args, skip issue creation but still report findings

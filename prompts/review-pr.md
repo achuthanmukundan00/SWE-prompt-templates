@@ -2,7 +2,7 @@
 description: Review a GitHub PR diff using CodeRabbit-style analysis
 argument-hint: "<PR-number>"
 ---
-Load the coderabbit-review skill from `/Users/achumukundan/.agents/skills/coderabbit-review/SKILL.md` and follow it precisely. Adapt the skill's diff-gathering steps for PR review via gh CLI.
+Load the coderabbit-review skill and follow it precisely. Adapt the skill's diff-gathering steps for PR review via gh CLI.
 
 ## Review PR #$1
 
@@ -23,7 +23,7 @@ For files with significant changes (>50 lines), read the full file from the PR b
 gh pr checkout $1
 
 # Otherwise, fetch the diff and read key files from the branch:
-gh api "repos/achuthanmukundan00/synax/contents/<path>?ref=<headRefName>"
+gh api "repos/<owner>/<repo>/contents/<path>?ref=<headRefName>"
 ```
 
 ### Step 4: Produce the review

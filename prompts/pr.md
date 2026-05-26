@@ -2,7 +2,7 @@
 description: Create a well-formed pull request from current worktree changes
 argument-hint: "[base-branch]"
 ---
-You are working on the Synax project in a git worktree. Create a pull request for the current changes.
+Create a pull request for the current changes in the project.
 
 ## Create PR workflow
 
@@ -11,12 +11,7 @@ You are working on the Synax project in a git worktree. Create a pull request fo
 # Check what's changed
 git diff --stat origin/main
 
-# Run full verification
-npm run format
-npm run typecheck
-npm test
-npm run build
-npm run docs:build
+# Run your project's verification commands (lint, typecheck, test, build, etc.)
 ```
 
 If any verification fails, fix before proceeding.
@@ -66,4 +61,4 @@ Before pushing, review the diff yourself (run `gh pr diff` after creating the PR
 - Debug/log statements left behind
 - Commented-out code
 - Missing error handling
-- Files that shouldn't be committed (.synax/, .env, etc.)
+- Files that shouldn't be committed (.env, local config, build artifacts, etc.)

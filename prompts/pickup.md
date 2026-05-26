@@ -2,7 +2,7 @@
 description: Find open issues, group related ones, and start working in an isolated worktree
 argument-hint: "[milestone-filter] [label-filter]"
 ---
-You are working on the Synax project. Before doing anything else, load the project context from `AGENTS.md`.
+Before doing anything else, load the project context from the project's context file (e.g., `AGENTS.md`, `README.md`, `CONTRIBUTING.md`).
 
 ## Find and pick up work
 
@@ -67,7 +67,7 @@ Start with the first (unblocked) issue in the cluster.
 ## Rules
 - Do NOT work on main branch directly
 - Always use a worktree under `../.worktrees/`
-- Run verification after every change: `npm run typecheck && npm test`
+- Run your project's verification commands after every change (typecheck, lint, test, etc.)
 - If two issues touch the same file, implement them in sequence, not parallel branches
 - Prefer small, focused PRs over monolithic ones
 - If blocked, report clearly and move to the next issue

@@ -2,7 +2,7 @@
 description: Pick up a GitHub issue, create a git worktree, and start working on it
 argument-hint: "<issue-number> [scope]"
 ---
-You are working on the Synax project. Before doing anything else, load the project context from `AGENTS.md` and `specs/` if relevant.
+Before doing anything else, load the project context from the project's context file (e.g., `AGENTS.md`, `README.md`, `specs/` directory if relevant).
 
 ## Pick up issue #$1
 
@@ -53,26 +53,17 @@ npm run build
 
 ### Step 6: Execute
 - Work through the plan step by step
-- Run `npm run typecheck` and `npm test` after each step
-- Run `npm run build` and `npm run docs:build` if docs changed
+- Run your project's verification commands (typecheck, lint, test, etc.) after each step
 - Never make unrelated cleanup changes
 - Never refactor architecture unless the issue explicitly requests it
 
 ### Step 7: Verify and create PR
-```bash
-# Run full verification
-npm run format
-npm run typecheck
-npm test
-npm run build
-```
-
-Then create a PR using `gh pr create` with a descriptive title referencing the issue number.
+Run your project's full verification suite (format, lint, typecheck, test, build, etc.). Then create a PR using `gh pr create` with a descriptive title referencing the issue number.
 
 ### Step 8: Cleanup
 When done and PR is merged:
 ```bash
-cd /Users/achumukundan/workspace/git/synax
+cd /path/to/main/repo
 git worktree remove ../.worktrees/issue-$1
 ```
 

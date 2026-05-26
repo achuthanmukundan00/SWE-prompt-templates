@@ -2,24 +2,24 @@
 description: Deep-scan committed code for bugs, vulnerabilities, and design issues — file GitHub issues for discoveries
 argument-hint: "[path-or-module] [--no-issues]"
 ---
-## Deep Code Audit: Synax
+## Deep Code Audit
 
-Scan the Synax codebase systematically for bugs, vulnerabilities, and design issues. If a specific path or module is provided: "$@", scope to that. Otherwise, audit the full `src/` tree.
+Scan the codebase systematically for bugs, vulnerabilities, and design issues. If a specific path or module is provided: "$@", scope to that. Otherwise, audit the full source tree.
 
 ### Step 0: Understand the codebase
 Before scanning, read these context files:
-- `AGENTS.md` — project conventions and rules
-- `specs/CURRENT-RUNTIME-ARCHITECTURE.md` — if it exists, understand the runtime
+- Project context file (e.g., `AGENTS.md`, `CONTRIBUTING.md`, `README.md`) — project conventions and rules
+- Architecture docs (e.g., `docs/architecture.md`, `specs/`) if they exist — understand the system design
 
 ### Step 1: Map the surface area
 ```bash
-# List source structure
+# List source structure — adjust the source directory and file extension as needed
 find src -type f -name '*.ts' | head -80
 
 # Check for large files (>500 lines — these are risk hotspots)
 wc -l src/**/*.ts | sort -rn | head -20
 
-# Check test coverage gaps
+# Check test coverage gaps — adjust patterns for your project's test conventions
 find src -type f -name '*.ts' ! -name '*.test.ts' ! -path '*/__tests__/*' | while read f; do
   testfile="src/__tests__/$(basename "$f" .ts).test.ts"
   [ -f "$testfile" ] && echo "  ✓ $f" || echo "  ✗ NO TEST: $f"
@@ -28,52 +28,55 @@ done
 
 ### Step 2: Categorize the audit
 
-Audit each major module group. For each module, check:
+Audit each major module group. Below are common categories — adapt to your project's structure:
 
-#### A. Provider/LLM layer (`src/llm/`)
-- **Prompt injection**: Can untrusted input reach the system prompt?
-- **Secret leakage**: Are API keys logged, serialized, or sent to external services?
-- **Parser robustness**: Do tool-call parsers handle malformed input without crashing?
-- **Error handling**: Are provider errors (429, 401, 500) caught and surfaced cleanly?
-- **Retry logic**: Are retries exponential-backoff? Are there deadlock scenarios?
+#### A. External API / networking layer
+- **Injection attacks**: Can untrusted input reach prompts, templates, or queries?
+- **Secret leakage**: Are API keys, tokens, or credentials logged, serialized, or sent to external services?
+- **Parser robustness**: Do parsers handle malformed, truncated, or adversarial input without crashing?
+- **Error handling**: Are external errors (rate limits, auth failures, timeouts) caught and surfaced cleanly?
+- **Retry logic**: Are retries using exponential backoff? Are there deadlock or infinite retry scenarios?
 
-#### B. Agent loop (`src/agent/`, `src/session/`)
-- **Infinite loops**: Can the agent get stuck calling the same tool repeatedly?
-- **Context exhaustion**: Is there a circuit breaker when context fills up?
-- **Recovery**: Do recovery recipes cover all known failure states?
-- **State corruption**: Can concurrent operations corrupt session state?
-- **Budget enforcement**: Are token budgets actually enforced or advisory?
-- **Tool call integrity**: Are tool-call/tool-result pairings preserved during compaction?
+#### B. Core business logic / orchestrator
+- **Infinite loops**: Can the system get stuck repeating the same operation without progress?
+- **Resource exhaustion**: Is there a circuit breaker when resources (memory, tokens, connections) fill up?
+- **Recovery**: Do error recovery paths cover all known failure states?
+- **State corruption**: Can concurrent or interleaved operations corrupt shared state?
+- **Budget/limit enforcement**: Are resource limits actually enforced or merely advisory?
+- **Data integrity**: Are paired operations (e.g., request/response) properly matched and verified?
 
-#### C. Tools & execution (`src/tools/`, `src/actions/`, `src/env/`)
-- **Command injection**: Are bash commands sanitized? Can the model craft dangerous commands?
-- **Path traversal**: Can read/write tools access files outside the project?
-- **Secrets handling**: Does the tool registry protect `.env`, credentials, keys?
-- **Timeout enforcement**: Do file operations have timeout limits?
-- **Resource leaks**: Are file handles, db connections, and event listeners cleaned up?
+#### C. Tools / commands / execution layer
+- **Command injection**: Are shell commands or exec calls sanitized? Can untrusted input craft dangerous commands?
+- **Path traversal**: Can file operations access locations outside intended boundaries?
+- **Secrets handling**: Are credential files and environment variables protected from exposure?
+- **Timeout enforcement**: Do long-running operations have appropriate timeout limits?
+- **Resource leaks**: Are file handles, connections, and event listeners properly cleaned up?
+- **Input validation**: Is user-provided input validated and sanitized before use?
 
-#### D. Memory & persistence (`src/memory/`, `src/store/`)
-- **SQL injection**: Are FTS5 queries parameterized?
-- **Data corruption**: Can partial writes leave the database in an inconsistent state?
-- **Concurrency**: Is SQLite access serialized? Any WAL/journal mode issues?
-- **Schema migrations**: Are schema changes backward-compatible?
+#### D. Storage / persistence / database
+- **Query injection**: Are database queries parameterized (e.g., SQL, NoSQL, search)?
+- **Data corruption**: Can partial or interrupted writes leave data in an inconsistent state?
+- **Concurrency**: Is storage access properly serialized? Are there locking or transaction issues?
+- **Schema/format migrations**: Are data format changes backward-compatible and non-destructive?
+- **Data retention**: Is there appropriate cleanup of old or transient data?
 
-#### E. Handoff & orchestration (`src/handoff/`, src/orchestration/` if exists)
-- **Orphaned children**: Can a child session outlive its parent without cleanup?
-- **Inheritance bugs**: Does FTS5 memory inheritance work correctly for search?
-- **Depth limits**: Is max subagent depth enforced?
-- **Event propagation**: Do child failures properly propagate to parent?
+#### E. Sub-process / child-task orchestration (if applicable)
+- **Orphaned resources**: Can a child task or process outlive its parent without cleanup?
+- **Inheritance**: Do child tasks properly inherit (or isolate) state, configuration, and resources?
+- **Depth limits**: Is recursion or nesting depth bounded?
+- **Error propagation**: Do child failures properly surface to the parent?
 
-#### F. TUI (`src/tui/`)
-- **Input validation**: Can malformed input crash the TUI?
-- **Race conditions**: UI state updates vs. model streaming
-- **Memory leaks**: Event listeners, timers, reactive subscriptions not disposed
-- **Terminal escape handling**: Can malicious output inject terminal commands?
+#### F. User interface (CLI, TUI, web)
+- **Input validation**: Can malformed input cause crashes or unexpected behavior?
+- **Race conditions**: UI state updates vs. async operations
+- **Memory leaks**: Event listeners, timers, subscriptions not disposed on teardown
+- **Injection vectors**: Can malicious output inject commands or markup into the UI?
 
-#### G. Config & CLI (`src/config/`, `src/commands/`, `src/cli.ts`)
-- **Config injection**: Can .synax.toml values cause unexpected behavior?
-- **Argument parsing**: Are all CLI flags validated?
-- **Environment variables**: Are secrets redacted in error messages/logs?
+#### G. Configuration & CLI entry point
+- **Config injection**: Can config file values trigger unexpected behavior?
+- **Argument validation**: Are all CLI flags and options validated?
+- **Secrets in output**: Are sensitive values (keys, passwords) redacted in logs, errors, and debug output?
+- **Environment handling**: Are environment variables properly validated and documented?
 
 ### Step 3: Severity classification
 
@@ -81,8 +84,8 @@ For each finding:
 | Severity | Criteria | Action |
 |----------|----------|--------|
 | **Critical** | Data loss, security vulnerability, crashes, infinite loops with no escape | Create p0 bug issue immediately |
-| **High** | Missing error handling that causes silent failure, resource leaks, race conditions | Create p1 bug issue |
-| **Medium** | Design smell that causes fragility, missing validation, poor observability | Create p2 issue or note in summary |
+| **High** | Missing error handling causing silent failure, resource leaks, race conditions | Create p1 bug issue |
+| **Medium** | Design smell causing fragility, missing validation, poor observability | Create p2 issue or note in summary |
 | **Low** | Style violations, missing comments, minor redundancy | Note in summary only |
 | **Informational** | Architecture observations, improvement suggestions | Note in summary only |
 
@@ -97,7 +100,7 @@ gh issue create \
   --assignee @me \
   --body "## Found by deep code audit
 
-**Module:** src/path/to/file.ts
+**Module:** path/to/file
 **Severity:** Critical|High|Medium
 
 ### Problem
@@ -119,9 +122,9 @@ gh issue create \
 Format:
 
 ```markdown
-## 🔍 Deep Code Audit: Synax
+## 🔍 Deep Code Audit
 
-**Scope:** [full src/ or specific module]
+**Scope:** [full source tree or specific module]
 **Files audited:** N
 **Findings:** X Critical, Y High, Z Medium, W Informational
 
@@ -129,7 +132,7 @@ Format:
 
 ## Critical Findings
 
-### C1: `src/xxx.ts:42` — [Title]
+### C1: `path/to/file:42` — [Title]
 [Problem, impact, fix suggestion]
 → Created issue #NNN
 
@@ -137,7 +140,7 @@ Format:
 
 ## High Findings
 
-### H1: `src/xxx.ts:88` — [Title]
+### H1: `path/to/file:88` — [Title]
 [Problem, impact, fix suggestion]
 → Created issue #NNN
 

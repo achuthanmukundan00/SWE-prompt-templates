@@ -2,7 +2,7 @@
 description: Review working tree changes (unstaged + staged) using CodeRabbit-style analysis
 argument-hint: "[file-paths...]"
 ---
-Load the coderabbit-review skill from `/Users/achumukundan/.agents/skills/coderabbit-review/SKILL.md` and follow it precisely.
+Load the coderabbit-review skill and follow it precisely.
 
 ## Review local working tree changes
 
@@ -47,7 +47,4 @@ When applying fixes:
 4. Never introduce new issues
 
 ### Verification after fixes
-```bash
-npm run typecheck
-npm test
-```
+Run your project's verification commands (typecheck, lint, test, etc.) to confirm no regressions.
