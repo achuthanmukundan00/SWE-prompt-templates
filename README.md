@@ -33,4 +33,4 @@ Agent 5 will wait for all other agents to complete work on their worktrees then 
 If using a coding agent like `pi`, without built in subagents, using templates makes this very easy. 
 You can spin up pi in 10 different terminal windows and run `/issue <number>` in each one, or have Pi self-spawn instances with tmux and prompt them itself, if you give it the plan you came up with. 
 
-Happy vibe co- ahem*** I mean... Agentic Engineering!
+Happy vibe co- *ahem*** *I mean*... Agentic Engineering!
